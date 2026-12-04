@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ConterKu — Pencatat Keuangan &amp; Hasil Jual Topup E-Walet Pulsa</title>
+
+  <!-- Google Fonts: Space Grotesk (UI/Heading) & JetBrains Mono (Angka/Rupiah) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================
+       CONTERKU NEO-BRUTALISM DESIGN TOKENS
+       ========================================= */
+    :root {
+      --bg-cream: #FFFDF5;
+      --ink-black: #111111;
+      --brand-navy: #0B1F4D;
+      --accent-blue: #1D7AFC;
+      --accent-yellow: #FFC700;
+      --accent-mint: #22C55E;
+      --accent-danger: #FF4D4D;
+      --accent-purple: #7C3AED;
+      --card-white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+      /* Pola grid halus khas Neo-Brutalism */
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      /* Ruang bawah ekstra di mobile agar konten tidak tertutup Bottom Navbar + safe-area */
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Styling Teks Brand ConterKu */
+    .brand-wordmark {
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-shadow: 2px 2px 0px var(--ink-black);
+    }
+
+    .brand-conter {
+      color: #FFFFFF;
+      -webkit-text-stroke: 1.5px var(--brand-navy);
+    }
+
+    .brand-ku {
+      color: var(--accent-yellow);
+      -webkit-text-stroke: 1.5px var(--brand-navy);
+    }
+
+    /* Kartu Neo-Brutalism */
+    .neo-card {
+      background-color: var(--card-white);
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 8px;
+    }
+
+    .neo-card-sm {
+      background-color: var(--card-white);
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 8px;
+    }
+
+    /* Tombol Neo-Brutalism dengan efek tekan mekanis */
+    .neo-btn {
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 6px;
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      user-select: none;
+    }
+
+    .neo-btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--ink-black);
+    }
+
+    .neo-btn:active {
+      transform: translate(4px, 4px);
+      box-shadow: 0px 0px 0px var(--ink-black);
+    }
+
+    .neo-btn-sm {
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+      border-radius: 6px;
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      user-select: none;
+    }
+
+    .neo-btn-sm:hover {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1.5px 1.5px 0px var(--ink-black);
+    }
+
+    .neo-btn-sm:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px var(--ink-black);
+    }
+
+    /* Input & Select Neo-Brutalism */
+    .neo-input {
+      border: 3px solid var(--ink-black);
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      padding: 0.65rem 0.85rem;
+      font-weight: 600;
+      font-size: 16px; /* Mencegah auto-zoom otomatis pada iOS Safari */
+      outline: none;
+      width: 100%;
+      transition: box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    @media (min-width: 640px) {
+      .neo-input {
+        font-size: 0.95rem;
+      }
+    }
+
+    .neo-input:focus {
+      box-shadow: 4px 4px 0px var(--ink-black);
+      background-color: #FFFDF0;
+    }
+
+    /* Badge Neo-Brutalism */
+    .neo-badge {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 5px;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Tabel Neo-Brutalism */
+    .neo-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .neo-table th {
+      background-color: var(--accent-yellow);
+      border-bottom: 3px solid var(--ink-black);
+      border-right: 2px solid var(--ink-black);
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .neo-table th:last-child {
+      border-right: none;
+    }
+
+    .neo-table td {
+      border-bottom: 2px solid var(--ink-black);
+      border-right: 2px solid var(--ink-black);
+      padding: 0.75rem 0.85rem;
+      vertical-align: middle;
+      background-color: #FFFFFF;
+    }
+
+    .neo-table td:last-child {
+      border-right: none;
+    }
+
+    .neo-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .neo-table tbody tr:hover td {
+      background-color: #FFFBEB;
+    }
+
+    /* Warna Aksen */
+    .bg-neo-yellow { background-color: var(--accent-yellow); color: #111111; }
+    .bg-neo-mint { background-color: var(--accent-mint); color: #111111; }
+    .bg-neo-danger { background-color: var(--accent-danger); color: #FFFFFF; }
+    .bg-neo-blue { background-color: var(--accent-blue); color: #FFFFFF; }
+    .bg-neo-purple { background-color: var(--accent-purple); color: #FFFFFF; }
+    .bg-neo-navy { background-color: var(--brand-navy); color: #FFFFFF; }
+    .bg-neo-white { background-color: var(--card-white); color: #111111; }
+
+    /* Bottom Navigation Bar (Mobile < 1024px) */
+    .bottom-navbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background-color: var(--bg-cream);
+      border-top: 3px solid var(--ink-black);
+      box-shadow: 0 -4px 0 rgba(17, 17, 17, 0.08);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0.45rem 0.25rem;
+      border-radius: 6px;
+      border: 2.5px solid transparent;
+      font-weight: 700;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+      user-select: none;
+      color: var(--ink-black);
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--accent-yellow);
+      border-color: var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+      transform: translateY(-2px);
+    }
+
+    .nav-tab-catat {
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+      transform: translateY(-4px);
+    }
+
+    .nav-tab-catat.active {
+      background-color: var(--accent-yellow);
+      color: var(--ink-black);
+      transform: translateY(-6px);
+      box-shadow: 4px 4px 0px var(--ink-black);
+    }
+
+    /* Desktop Left Sidebar Navigation (>= 1024px) */
+    .desktop-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 2.5px solid transparent;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+      user-select: none;
+      color: var(--ink-black);
+    }
+
+    .desktop-nav-btn:hover:not(.active) {
+      background-color: #FFF6D6;
+      border-color: var(--ink-black);
+    }
+
+    .desktop-nav-btn.active {
+      background-color: var(--accent-yellow);
+      border-color: var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      transform: translate(-1px, -1px);
+    }
+
+    .desktop-nav-catat {
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+    }
+
+    .desktop-nav-catat:hover:not(.active) {
+      background-color: #1668DC;
+      color: #FFFFFF;
+    }
+
+    .desktop-nav-catat.active {
+      background-color: var(--accent-yellow);
+      color: var(--ink-black);
+    }
+
+    /* Animasi Tab Panel */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast Animation */
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast-enter {
+      animation: slideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scrollbar custom */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #FFFDF5; border-left: 2px solid #111; }
+    ::-webkit-scrollbar-thumb { background: #FFC700; border: 2px solid #111; }
+  </style>
+</head>
+<body>
+  <!-- =========================================
+       WRAPPER UTAMA (DESKTOP SIDEBAR + MOBILE/MAIN CONTENT)
+       ========================================= -->
+  <div class="lg:flex lg:min-h-[100dvh]">
+
+    <!-- =========================================
+         DESKTOP LEFT SIDEBAR (TAMPIL DI LAYAR >= 1024px)
+         ========================================= -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFDF5] border-r-[3px] border-[#111111] p-4 justify-between z-30">
+      <div class="space-y-5 overflow-y-auto pr-0.5">
+        <!-- Brand & Logo Desktop -->
+        <div class="flex items-center gap-3 pb-4 border-b-[3px] border-[#111111]">
+          <button
+            id="desktopLogoBtn"
+            onclick="openLogoSettingsModal()"
+            title="Klik untuk ganti logo ConterKu (PNG/JPG)"
+            class="w-12 h-12 shrink-0 bg-neo-blue border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-lg overflow-hidden flex items-center justify-center hover:translate-x-[1px] hover:translate-y-[1px] transition-transform cursor-pointer p-0.5"
+          >
+            <!-- Konten logo di-render oleh JS -->
+          </button>
+
+          <div class="min-w-0">
+            <div class="inline-flex items-center bg-neo-navy border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] px-2.5 py-0.5 rounded-md">
+              <span class="brand-wordmark text-xl tracking-tight">
+                <span class="brand-conter">Conter</span><span class="brand-ku">Ku</span>
+              </span>
+            </div>
+            <p class="text-[11px] font-bold text-[#0B1F4D] leading-tight mt-1">
+              Topup E-Wallet &amp; Pulsa
+            </p>
+          </div>
+        </div>
+
+        <!-- Status Lokal & Tanggal -->
+        <div class="bg-white border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-lg p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="neo-badge bg-neo-mint text-[10px]">
+              <span class="w-2 h-2 rounded-full bg-[#111111] inline-block"></span>
+              MODE LOKAL
+            </span>
+            <span class="text-[10px] font-extrabold uppercase bg-neo-yellow border border-[#111111] px-1.5 py-0.5 rounded">
+              DESKTOP
+            </span>
+          </div>
+          <div id="desktopDate" class="font-mono-num text-xs font-bold text-[#111111]">
+            -
+          </div>
+        </div>
+
+        <!-- 5 Menu Navigasi Vertikal Desktop -->
+        <nav class="space-y-2" aria-label="Navigasi Desktop ConterKu">
+          <button id="dnav-beranda" onclick="switchTab('beranda')" class="desktop-nav-btn active">
+            <span class="text-lg leading-none">🏠</span>
+            <span>Beranda</span>
+          </button>
+
+          <button id="dnav-dompet" onclick="switchTab('dompet')" class="desktop-nav-btn">
+            <span class="text-lg leading-none">💳</span>
+            <span>Dompet</span>
+          </button>
+
+          <button id="dnav-catat" onclick="switchTab('catat')" class="desktop-nav-btn desktop-nav-catat">
+            <span class="text-lg leading-none">➕</span>
+            <span>Catat Transaksi</span>
+          </button>
+
+          <button id="dnav-riwayat" onclick="switchTab('riwayat')" class="desktop-nav-btn">
+            <span class="text-lg leading-none">📜</span>
+            <span>Riwayat</span>
+          </button>
+
+          <button id="dnav-rekap" onclick="switchTab('rekap')" class="desktop-nav-btn">
+            <span class="text-lg leading-none">📊</span>
+            <span>Rekap</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Ringkasan Cepat Saldo Total di Bawah Sidebar -->
+      <div class="mt-4 pt-3 border-t-[3px] border-[#111111]">
+        <div class="bg-neo-blue border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-lg p-3 text-white">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-white text-[#111111] border border-[#111111] px-1.5 py-0.5 rounded">
+              Total Saldo Aktif
+            </span>
+            <span class="text-sm">💼</span>
+          </div>
+          <div id="sidebarTotalBalance" class="font-mono-num text-lg font-extrabold mt-2 break-words leading-tight">
+            Rp 0
+          </div>
+          <div id="sidebarSubBalance" class="font-mono-num text-[11px] font-bold text-[#FFC700] mt-1 leading-snug">
+            Digital: Rp 0 • Tunai: Rp 0
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================
+         AREA KANAN / UTAMA (MOBILE HEADER + KONTEN)
+         ========================================= -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- =========================================
+           MOBILE & TABLET HEADER (TAMPIL DI LAYAR < 1024px)
+           ========================================= -->
+      <header class="lg:hidden sticky top-0 z-30 bg-[#FFFDF5]/95 backdrop-blur-sm border-b-[3px] border-[#111111]">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+          <!-- Logo & Judul Brand (Klik logo untuk ganti logo kustom) -->
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              id="headerLogoBtn"
+              onclick="openLogoSettingsModal()"
+              title="Klik untuk ganti logo ConterKu (PNG/JPG)"
+              class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-neo-blue border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-lg overflow-hidden flex items-center justify-center hover:translate-x-[1px] hover:translate-y-[1px] transition-transform cursor-pointer p-0.5"
+            >
+              <!-- Konten logo (SVG default atau gambar kustom) di-render oleh JS -->
+            </button>
+
+            <div class="min-w-0">
+              <div class="inline-flex items-center bg-neo-navy border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] px-2 sm:px-2.5 py-0.5 rounded-md">
+                <h1 class="brand-wordmark text-base sm:text-xl tracking-tight">
+                  <span class="brand-conter">Conter</span><span class="brand-ku">Ku</span>
+                </h1>
+              </div>
+              <p class="text-[10px] sm:text-xs font-bold text-[#0B1F4D] truncate mt-0.5">
+                Pencatat Keuangan &amp; Hasil Jual Topup E-Walet Pulsa
+              </p>
+            </div>
+          </div>
+
+          <!-- Info Tanggal & Indikator Mode Layar -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span id="headerDate" class="hidden sm:inline-block font-mono-num text-xs font-bold bg-white border-2 border-[#111111] px-2.5 py-1 rounded shadow-[2px_2px_0px_#111111]">
+              -
+            </span>
+            <span class="neo-badge bg-neo-yellow shadow-[2px_2px_0px_#111111] text-[10px] px-1.5 py-0.5">
+              📱 MOBILE
+            </span>
+            <span class="neo-badge bg-neo-mint shadow-[2px_2px_0px_#111111] text-[10px] px-1.5 py-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#111111] inline-block"></span>
+              LOKAL
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- =========================================
+           KONTEN UTAMA (5 TAB PANEL)
+           ========================================= -->
+      <main class="w-full max-w-5xl mx-auto px-3 sm:px-5 lg:px-6 pt-4 sm:pt-6 flex-1">
+
+        <!-- =========================================
+             TAB 1: BERANDA (DASHBOARD 4 KARTU)
+             ========================================= -->
+        <section id="panel-beranda" class="tab-panel active space-y-5 sm:space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight">Dashboard ConterKu</h2>
+                <span class="hidden lg:inline-flex neo-badge bg-neo-yellow text-[10px]">🖥️ Tampilan Desktop</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-neutral-700">Ringkasan saldo e-wallet, omzet, laba bersih, dan kasbon.</p>
+            </div>
+
+            <!-- Toggle Filter Periode -->
+            <div class="inline-flex border-[3px] border-[#111111] rounded-md overflow-hidden shadow-[4px_4px_0px_#111111] self-start">
+              <button
+                id="filterTodayBtn"
+                class="px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-neo-yellow border-r-[3px] border-[#111111] transition-colors"
+                onclick="setStatsPeriod('today')"
+              >
+                Hari Ini
+              </button>
+              <button
+                id="filterAllBtn"
+                class="px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-white hover:bg-neutral-100 transition-colors"
+                onclick="setStatsPeriod('all')"
+              >
+                Semua Waktu
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Metrik Utama (Responsif 1 -> 2 -> 4 kolom) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            <!-- Kartu 1: Total Saldo E-Wallet & Pulsa -->
+            <div class="neo-card bg-neo-blue p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-white text-[#111111] border-2 border-[#111111] px-2 py-0.5 rounded">
+                  Saldo E-Wallet &amp; Pulsa
+                </span>
+                <span class="text-lg sm:text-xl shrink-0">💳</span>
+              </div>
+              <div class="mt-3 min-w-0">
+                <div id="statTotalWallet" class="font-mono-num text-xl sm:text-2xl font-extrabold leading-tight text-white break-words">Rp 0</div>
+                <p id="statCashInfo" class="text-[11px] sm:text-xs font-bold mt-2 bg-neo-yellow text-[#111111] inline-block px-2 py-0.5 rounded border-2 border-[#111111] break-words">
+                  Kas Tunai: Rp 0
+                </p>
+              </div>
+            </div>
+
+            <!-- Kartu 2: Total Omzet -->
+            <div class="neo-card bg-neo-yellow p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-white text-[#111111] border-2 border-[#111111] px-2 py-0.5 rounded">
+                  Omzet (<span class="period-label">Hari Ini</span>)
+                </span>
+                <span class="text-lg sm:text-xl shrink-0">📈</span>
+              </div>
+              <div class="mt-3 min-w-0">
+                <div id="statTotalSales" class="font-mono-num text-xl sm:text-2xl font-extrabold leading-tight break-words">Rp 0</div>
+                <p id="statSalesCount" class="text-xs font-bold mt-2">0 transaksi tercatat</p>
+              </div>
+            </div>
+
+            <!-- Kartu 3: Laba Bersih -->
+            <div class="neo-card bg-neo-mint p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-white text-[#111111] border-2 border-[#111111] px-2 py-0.5 rounded">
+                  Laba Bersih (<span class="period-label">Hari Ini</span>)
+                </span>
+                <span class="text-lg sm:text-xl shrink-0">💰</span>
+              </div>
+              <div class="mt-3 min-w-0">
+                <div id="statTotalProfit" class="font-mono-num text-xl sm:text-2xl font-extrabold leading-tight break-words">Rp 0</div>
+                <p id="statProfitMargin" class="text-xs font-bold mt-2">Margin rata-rata: 0%</p>
+              </div>
+            </div>
+
+            <!-- Kartu 4: Total Kasbon Belum Lunas -->
+            <div class="neo-card bg-neo-danger p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-white text-[#111111] border-2 border-[#111111] px-2 py-0.5 rounded">
+                  Kasbon Belum Lunas
+                </span>
+                <span class="text-lg sm:text-xl shrink-0">📝</span>
+              </div>
+              <div class="mt-3 min-w-0">
+                <div id="statTotalKasbon" class="font-mono-num text-xl sm:text-2xl font-extrabold leading-tight text-white break-words">Rp 0</div>
+                <p id="statKasbonCount" class="text-xs font-bold mt-2 text-white">0 transaksi belum lunas</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Pintas -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <button onclick="switchTab('catat')" class="neo-btn bg-neo-yellow py-3 px-2.5 sm:px-3 text-xs sm:text-sm">
+              ⚡ Catat Transaksi
+            </button>
+            <button onclick="switchTab('dompet')" class="neo-btn bg-neo-blue py-3 px-2.5 sm:px-3 text-xs sm:text-sm">
+              💳 Kelola Saldo
+            </button>
+            <button onclick="switchTab('riwayat'); document.getElementById('filterStatus').value='kasbon'; renderTransactions();" class="neo-btn bg-neo-danger py-3 px-2.5 sm:px-3 text-xs sm:text-sm">
+              📝 Cek Kasbon
+            </button>
+            <button onclick="switchTab('rekap')" class="neo-btn bg-neo-purple py-3 px-2.5 sm:px-3 text-xs sm:text-sm">
+              📊 Lihat Laporan
+            </button>
+          </div>
+
+          <!-- Daftar Ringkas 5 Transaksi Terakhir -->
+          <div class="neo-card bg-white overflow-hidden">
+            <div class="px-4 py-3 border-b-[3px] border-[#111111] bg-[#FFFDF5] flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm sm:text-base uppercase">⚡ 5 Transaksi Terakhir</h3>
+              <button onclick="switchTab('riwayat')" class="neo-btn-sm bg-neo-yellow px-2.5 py-1 text-xs shrink-0">
+                Lihat Semua →
+              </button>
+            </div>
+            <div id="recentTxList" class="divide-y-2 divide-[#111111]">
+              <!-- Di-render dinamis oleh JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================
+             TAB 2: DOMPET (KELOLA SALDO & HAPUS 1 DOMPET)
+             ========================================= -->
+        <section id="panel-dompet" class="tab-panel space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight">Dompet &amp; Saldo Deposit</h2>
+              <p class="text-xs sm:text-sm font-medium text-neutral-700">Kelola saldo e-wallet, server pulsa, dan kas tunai konter Anda.</p>
+            </div>
+            <button id="btnAddWallet" class="neo-btn bg-neo-yellow px-4 py-2 text-xs sm:text-sm">
+              + Tambah Dompet Baru
+            </button>
+          </div>
+
+          <!-- Grid Kartu Dompet -->
+          <div id="walletGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            <!-- Di-render dinamis oleh JS -->
+          </div>
+        </section>
+
+        <!-- =========================================
+             TAB 3: CATAT (FORM TRANSAKSI CERDAS)
+             ========================================= -->
+        <section id="panel-catat" class="tab-panel">
+          <div class="max-w-2xl mx-auto neo-card p-4 sm:p-6 bg-white">
+            <div class="flex items-center justify-between border-b-[3px] border-[#111111] pb-3 mb-5 gap-2">
+              <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+                <span class="bg-neo-yellow border-2 border-[#111111] px-2 py-0.5 rounded text-base">⚡</span>
+                Catat Transaksi Baru
+              </h2>
+              <span class="neo-badge bg-neo-blue shrink-0">Auto Saldo</span>
+            </div>
+
+            <form id="txForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <!-- Tanggal -->
+                <div>
+                  <label for="txDate" class="block text-xs font-bold uppercase mb-1.5">Tanggal Transaksi</label>
+                  <input type="date" id="txDate" class="neo-input font-mono-num" required />
+                </div>
+
+                <!-- Kategori -->
+                <div>
+                  <label for="txCategory" class="block text-xs font-bold uppercase mb-1.5">Kategori</label>
+                  <select id="txCategory" class="neo-input" required>
+                    <option value="Topup E-Wallet">💳 Topup E-Wallet</option>
+                    <option value="Pulsa">📱 Pulsa</option>
+                    <option value="Paket Data">🌐 Paket Data</option>
+                    <option value="Token PLN">⚡ Token PLN</option>
+                    <option value="Transfer Bank">🏦 Transfer Bank</option>
+                    <option value="Lainnya">📦 Lainnya</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <!-- Nama Produk / Keterangan -->
+                <div>
+                  <label for="txProduct" class="block text-xs font-bold uppercase mb-1.5">Nama Produk / Keterangan</label>
+                  <input
+                    type="text"
+                    id="txProduct"
+                    class="neo-input"
+                    placeholder="Contoh: Topup DANA 100k / Pulsa Tsel 20k"
+                    required
+                  />
+                </div>
+
+                <!-- Nomor HP / Pelanggan (Opsional) -->
+                <div>
+                  <label for="txCustomer" class="block text-xs font-bold uppercase mb-1.5">No. HP / Nama Pelanggan <span class="text-neutral-500 font-normal">(Opsional)</span></label>
+                  <input
+                    type="text"
+                    id="txCustomer"
+                    class="neo-input"
+                    placeholder="Contoh: 08123456789 - Budi"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <!-- Sumber Saldo -->
+                <div>
+                  <label for="txWallet" class="block text-xs font-bold uppercase mb-1.5">Sumber Saldo (Dipotong Modal)</label>
+                  <select id="txWallet" class="neo-input" required>
+                    <!-- Diisi dinamis oleh JS -->
+                  </select>
+                </div>
+
+                <!-- Status Pembayaran -->
+                <div>
+                  <label for="txStatus" class="block text-xs font-bold uppercase mb-1.5">Status Pembayaran</label>
+                  <select id="txStatus" class="neo-input" required>
+                    <option value="lunas_tunai">✅ Lunas Tunai (Masuk Kas Tunai)</option>
+                    <option value="lunas_transfer">🏦 Lunas Transfer</option>
+                    <option value="kasbon">📝 Kasbon / Hutang</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Harga Modal & Harga Jual -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <div>
+                  <label for="txModal" class="block text-xs font-bold uppercase mb-1.5">Harga Modal (Rp)</label>
+                  <input
+                    type="number"
+                    id="txModal"
+                    class="neo-input font-mono-num"
+                    placeholder="19500"
+                    min="0"
+                    step="100"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label for="txJual" class="block text-xs font-bold uppercase mb-1.5">Harga Jual (Rp)</label>
+                  <input
+                    type="number"
+                    id="txJual"
+                    class="neo-input font-mono-num"
+                    placeholder="22000"
+                    min="0"
+                    step="100"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Preview Real-time Keuntungan -->
+              <div
+                id="profitPreviewBox"
+                class="border-[3px] border-[#111111] rounded-md p-3.5 bg-neo-yellow flex flex-wrap items-center justify-between gap-2"
+              >
+                <div>
+                  <span class="text-xs font-bold uppercase block">Estimasi Keuntungan</span>
+                  <span id="profitPreviewHint" class="text-xs font-medium">Harga Jual dikurangi Harga Modal</span>
+                </div>
+                <div id="profitPreviewValue" class="font-mono-num text-xl sm:text-2xl font-extrabold break-words">Rp 0</div>
+              </div>
+
+              <button type="submit" class="neo-btn bg-neo-yellow w-full py-3.5 text-sm sm:text-base uppercase tracking-wide">
+                💾 Simpan Transaksi
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =========================================
+             TAB 4: RIWAYAT (CARI, FILTER, MOBILE CARD VIEW & DESKTOP TABLE VIEW)
+             ========================================= -->
+        <section id="panel-riwayat" class="tab-panel space-y-4">
+          <div class="neo-card bg-white overflow-hidden">
+            <div class="p-4 sm:p-5 border-b-[3px] border-[#111111] bg-[#FFFDF5] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight">Riwayat &amp; Kasbon</h2>
+                  <p class="text-xs sm:text-sm font-medium text-neutral-700">Cari, filter dompet/status, lunasi kasbon, atau hapus 1 transaksi.</p>
+                </div>
+                <span id="txCountBadge" class="neo-badge bg-neo-yellow font-mono-num">0 Data</span>
+              </div>
+
+              <!-- Filter & Search -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="text"
+                  id="searchTx"
+                  class="neo-input text-sm py-2"
+                  placeholder="🔍 Cari produk / pelanggan / kategori..."
+                />
+                <select id="filterStatus" class="neo-input text-sm py-2">
+                  <option value="all">Semua Status</option>
+                  <option value="lunas">Lunas</option>
+                  <option value="kasbon">Kasbon</option>
+                </select>
+                <select id="filterWallet" class="neo-input text-sm py-2">
+                  <option value="all">Semua Dompet</option>
+                  <!-- Diisi dinamis oleh JS -->
+                </select>
+              </div>
+            </div>
+
+            <!-- TAMPILAN MOBILE (< 768px): KARTU RINGKAS NEO-BRUTALISM TANPA SCROLL HORIZONTAL -->
+            <div id="txMobileList" class="md:hidden p-3 space-y-3 bg-[#FFFDF5]/50">
+              <!-- Di-render dinamis oleh JS -->
+            </div>
+
+            <!-- TAMPILAN DESKTOP & TABLET (>= 768px): TABEL LENGKAP NEO-BRUTALISM -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="neo-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Kategori</th>
+                    <th>Produk, Pelanggan &amp; Sumber</th>
+                    <th class="text-right">Modal</th>
+                    <th class="text-right">Jual</th>
+                    <th class="text-right">Untung</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody">
+                  <!-- Di-render dinamis oleh JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================
+             TAB 5: REKAP (GRAFIK, BACKUP, LOGO & RESET)
+             ========================================= -->
+        <section id="panel-rekap" class="tab-panel space-y-5 sm:space-y-6">
+          <!-- Grafik Perbandingan Omzet vs Untung -->
+          <div class="neo-card p-4 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#111111] pb-3 mb-4">
+              <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight">📊 Grafik Omzet vs Untung</h2>
+              <div class="inline-flex border-2 border-[#111111] rounded overflow-hidden shadow-[2px_2px_0px_#111111]">
+                <button
+                  id="chartTab7Days"
+                  onclick="setChartMode('7days')"
+                  class="px-3 py-1 text-xs font-bold bg-neo-blue border-r-2 border-[#111111]"
+                >
+                  7 Hari Terakhir
+                </button>
+                <button
+                  id="chartTabCategory"
+                  onclick="setChartMode('category')"
+                  class="px-3 py-1 text-xs font-bold bg-white text-[#111111]"
+                >
+                  Per Kategori
+                </button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex items-center gap-4 mb-4 text-xs font-bold">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 bg-neo-yellow border-2 border-[#111111] inline-block rounded-sm"></span>
+                <span>Omzet</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 bg-neo-mint border-2 border-[#111111] inline-block rounded-sm"></span>
+                <span>Laba Bersih</span>
+              </div>
+            </div>
+
+            <!-- Container Bar Chart -->
+            <div id="chartContainer" class="space-y-4">
+              <!-- Di-render dinamis oleh JS -->
+            </div>
+          </div>
+
+          <!-- Pengaturan Logo Kustom ConterKu -->
+          <div class="neo-card p-4 sm:p-6 bg-white space-y-4">
+            <div class="border-b-[3px] border-[#111111] pb-3">
+              <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight">🎨 Pengaturan Logo ConterKu</h2>
+              <p class="text-xs sm:text-sm font-medium text-neutral-700">Unggah file logo PNG/JPG Anda sendiri agar tampil permanen di header &amp; sidebar.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <div id="rekapLogoPreview" class="w-16 h-16 shrink-0 bg-neo-blue border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-lg overflow-hidden flex items-center justify-center p-1">
+                <!-- Preview logo saat ini -->
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <label class="neo-btn bg-neo-yellow px-4 py-2 text-xs sm:text-sm cursor-pointer">
+                  🖼️ Unggah Logo (PNG/JPG)
+                  <input type="file" id="inputLogoUpload" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                </label>
+                <button id="btnResetLogo" class="neo-btn bg-neo-white px-4 py-2 text-xs sm:text-sm">
+                  ↺ Reset ke Logo Default
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Export, Backup, Import & Reset -->
+          <div class="neo-card p-4 sm:p-6 bg-white space-y-4">
+            <div class="border-b-[3px] border-[#111111] pb-3">
+              <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight">💾 Export, Backup &amp; Reset Data</h2>
+              <p class="text-xs sm:text-sm font-medium text-neutral-700">Semua data tersimpan otomatis di browser (localStorage). Lakukan backup JSON secara berkala.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <button id="btnExportCSV" class="neo-btn bg-neo-mint py-3 px-4 text-xs sm:text-sm">
+                📊 Export CSV
+              </button>
+              <button id="btnBackupJSON" class="neo-btn bg-neo-blue py-3 px-4 text-xs sm:text-sm">
+                💾 Backup JSON
+              </button>
+              <label class="neo-btn bg-neo-white py-3 px-4 text-xs sm:text-sm cursor-pointer">
+                📂 Import JSON
+                <input type="file" id="inputImportJSON" accept=".json" class="hidden" />
+              </label>
+              <button id="btnSampleData" class="neo-btn bg-neo-purple py-3 px-4 text-xs sm:text-sm">
+                ⚡ Muat Data Contoh
+              </button>
+              <button id="btnResetData" class="neo-btn bg-neo-danger py-3 px-4 text-xs sm:text-sm sm:col-span-2 lg:col-span-2">
+                🗑️ Reset Semua Data
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MOBILE BOTTOM NAVIGATION BAR (FIXED DI BAWAH < 1024px)
+       ========================================= -->
+  <nav class="bottom-navbar lg:hidden" aria-label="Navigasi Mobile ConterKu">
+    <div class="max-w-3xl mx-auto px-2 py-2 grid grid-cols-5 gap-1.5 items-center">
+      <button id="nav-beranda" onclick="switchTab('beranda')" class="nav-tab-btn active">
+        <span class="text-lg leading-none">🏠</span>
+        <span>Beranda</span>
+      </button>
+
+      <button id="nav-dompet" onclick="switchTab('dompet')" class="nav-tab-btn">
+        <span class="text-lg leading-none">💳</span>
+        <span>Dompet</span>
+      </button>
+
+      <button id="nav-catat" onclick="switchTab('catat')" class="nav-tab-btn nav-tab-catat">
+        <span class="text-lg leading-none">➕</span>
+        <span>Catat</span>
+      </button>
+
+      <button id="nav-riwayat" onclick="switchTab('riwayat')" class="nav-tab-btn">
+        <span class="text-lg leading-none">📜</span>
+        <span>Riwayat</span>
+      </button>
+
+      <button id="nav-rekap" onclick="switchTab('rekap')" class="nav-tab-btn">
+        <span class="text-lg leading-none">📊</span>
+        <span>Rekap</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================
+       MODAL DIALOG NEO-BRUTALISM (TANPA ALERT/CONFIRM)
+       ========================================= -->
+  <div
+    id="modalOverlay"
+    class="fixed inset-0 z-[1000] bg-black/60 hidden items-center justify-center p-4"
+    onclick="if(event.target === this) closeModal()"
+  >
+    <div class="neo-card bg-[#FFFDF5] w-full max-w-md overflow-hidden">
+      <div id="modalHeader" class="bg-neo-yellow border-b-[3px] border-[#111111] px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-lg uppercase">Judul Modal</h3>
+        <button onclick="closeModal()" class="neo-btn-sm bg-white text-[#111111] px-2 py-0.5 text-sm">✕</button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4">
+        <!-- Konten modal dinamis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       TOAST NOTIFICATION CONTAINER
+       ========================================= -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-[1100] flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none">
+    <!-- Toast items di-render di sini -->
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT LOGIC (CONTERKU LOCALSTORAGE)
+       ========================================= -->
+  <script>
+    // Kunci localStorage ConterKu
+    const STORAGE_KEY_WALLETS = 'conterku_wallets_v1';
+    const STORAGE_KEY_TX = 'conterku_transactions_v1';
+    const STORAGE_KEY_INIT = 'conterku_initialized_v1';
+    const STORAGE_KEY_LOGO = 'conterku_custom_logo_v1';
+
+    // Kunci lama untuk migrasi halus
+    const LEGACY_WALLETS_KEY = 'konterku_wallets_v2';
+    const LEGACY_TX_KEY = 'konterku_transactions_v2';
+
+    // State aplikasi
+    let wallets = [];
+    let transactions = [];
+    let customLogoDataUrl = null;
+    let statsPeriod = 'today'; // 'today' | 'all'
+    let chartMode = '7days';   // '7days' | 'category'
+    let currentTab = 'beranda';
+    let pendingTxPayload = null;
+
+    // SVG Logo Default terinspirasi dari ConterKu (Grafik naik biru + panah + koin Rp kuning)
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo ConterKu">
+        <rect width="64" height="64" rx="10" fill="#1D7AFC"/>
+        <!-- Grafik batang naik -->
+        <rect x="9" y="37" width="9" height="16" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+        <rect x="22" y="29" width="9" height="24" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+        <rect x="35" y="19" width="9" height="34" rx="2" fill="#FFC700" stroke="#111111" stroke-width="2.5"/>
+        <!-- Panah naik -->
+        <path d="M10 31 L26 21 L42 10 M34 10 L42 10 L42 18" fill="none" stroke="#FFC700" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Aksen Koin Rp Kuning -->
+        <circle cx="48" cy="46" r="12" fill="#FFC700" stroke="#111111" stroke-width="2.5"/>
+        <text x="48" y="50" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="11" fill="#111111">Rp</text>
+      </svg>
+    `;
+
+    // Dompet default sesuai brand ConterKu
+    const DEFAULT_WALLETS = [
+      { id: 'w_dana', name: 'DANA', balance: 500000, color: '#1D7AFC', textColor: '#FFFFFF', isCash: false, badge: 'E-WALLET' },
+      { id: 'w_gopay', name: 'GoPay', balance: 350000, color: '#22C55E', textColor: '#111111', isCash: false, badge: 'E-WALLET' },
+      { id: 'w_ovo', name: 'OVO', balance: 250000, color: '#7C3AED', textColor: '#FFFFFF', isCash: false, badge: 'E-WALLET' },
+      { id: 'w_shopeepay', name: 'ShopeePay', balance: 300000, color: '#FF4D4D', textColor: '#FFFFFF', isCash: false, badge: 'E-WALLET' },
+      { id: 'w_pulsa', name: 'Server Pulsa', balance: 750000, color: '#FFC700', textColor: '#111111', isCash: false, badge: 'SERVER' },
+      { id: 'w_cash', name: 'Kas Tunai', balance: 400000, color: '#22C55E', textColor: '#111111', isCash: true, badge: 'TUNAI' }
+    ];
+
+    // =========================================
+    // NAVIGASI TAB (MOBILE BOTTOM NAVBAR & DESKTOP SIDEBAR)
+    // =========================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      const targetPanel = document.getElementById(`panel-${tabName}`);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      // Sinkronkan tombol aktif di Mobile Bottom Navbar
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => b.classList.remove('active'));
+      const targetNav = document.getElementById(`nav-${tabName}`);
+      if (targetNav) targetNav.classList.add('active');
+
+      // Sinkronkan tombol aktif di Desktop Left Sidebar
+      document.querySelectorAll('.desktop-nav-btn').forEach((b) => b.classList.remove('active'));
+      const targetDesktopNav = document.getElementById(`dnav-${tabName}`);
+      if (targetDesktopNav) targetDesktopNav.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabName === 'rekap') renderChart();
+    }
+
+    // =========================================
+    // LOGO KUSTOM (RENDER, UPLOAD & RESET)
+    // =========================================
+    function renderLogo() {
+      const headerBtn = document.getElementById('headerLogoBtn');
+      const desktopBtn = document.getElementById('desktopLogoBtn');
+      const rekapPreview = document.getElementById('rekapLogoPreview');
+
+      const content = customLogoDataUrl
+        ? `<img src="${customLogoDataUrl}" alt="Logo ConterKu" class="w-full h-full object-cover rounded" />`
+        : DEFAULT_LOGO_SVG;
+
+      if (headerBtn) headerBtn.innerHTML = content;
+      if (desktopBtn) desktopBtn.innerHTML = content;
+      if (rekapPreview) rekapPreview.innerHTML = content;
+    }
+
+    function handleLogoUpload(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar PNG atau JPG!', 'error');
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 2MB agar muat di localStorage.', 'warning');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          customLogoDataUrl = ev.target.result;
+          localStorage.setItem(STORAGE_KEY_LOGO, customLogoDataUrl);
+          renderLogo();
+          closeModal();
+          showToast('Logo ConterKu berhasil diperbarui!', 'success');
+        } catch (err) {
+          showToast('Gagal menyimpan logo (ukuran terlalu besar).', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogoToDefault() {
+      customLogoDataUrl = null;
+      localStorage.removeItem(STORAGE_KEY_LOGO);
+      renderLogo();
+      closeModal();
+      showToast('Logo dikembalikan ke default ConterKu.', 'info');
+    }
+
+    function openLogoSettingsModal() {
+      openModal(
+        'Logo Aplikasi ConterKu',
+        `
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-24 h-24 bg-neo-blue border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl overflow-hidden flex items-center justify-center p-1">
+              ${customLogoDataUrl ? `<img src="${customLogoDataUrl}" alt="Logo ConterKu" class="w-full h-full object-cover rounded" />` : DEFAULT_LOGO_SVG}
+            </div>
+            <p class="text-xs text-center font-medium text-neutral-700">
+              Unggah gambar logo PNG/JPG Anda agar tampil permanen di header &amp; sidebar.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 pt-2">
+            <label class="neo-btn bg-neo-yellow py-2.5 text-sm cursor-pointer">
+              🖼️ Pilih File Logo (PNG/JPG)
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleLogoUpload(this.files[0])" />
+            </label>
+            <button onclick="resetLogoToDefault()" class="neo-btn bg-neo-white py-2 text-sm">
+              ↺ Reset ke Logo Default
+            </button>
+          </div>
+        `,
+        'bg-neo-yellow'
+      );
+    }
+
+    // =========================================
+    // UTILITAS FORMATTER & TANGGAL
+    // =========================================
+    function formatRupiah(angka) {
+      const num = Number(angka) || 0;
+      const prefix = num < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetDateString(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${parts[2]} ${bulan[parseInt(parts[1], 10) - 1] || parts[1]}`;
+    }
+
+    function formatHeaderDate() {
+      return new Date().toLocaleDateString('id-ID', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================
+    // TOAST & MODAL NEO-BRUTALISM
+    // =========================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-neo-mint text-[#111111]',
+        info: 'bg-neo-blue text-white',
+        warning: 'bg-neo-yellow text-[#111111]',
+        error: 'bg-neo-danger text-white'
+      };
+      const icons = { success: '✅', info: 'ℹ️', warning: '⚡', error: '⚠️' };
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto ${styles[type] || styles.warning} border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-md px-4 py-3 flex items-center justify-between gap-3`;
+      toast.innerHTML = `
+        <div class="flex items-center gap-2 font-bold text-sm">
+          <span>${icons[type] || '🔔'}</span>
+          <span>${escapeHTML(message)}</span>
+        </div>
+        <button class="font-bold text-xs border-2 border-[#111111] bg-white text-[#111111] px-1.5 py-0.5 rounded" onclick="this.parentElement.remove()">✕</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(120%)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }
+      }, 3000);
+    }
+
+    function openModal(title, bodyHTML, headerBg = 'bg-neo-yellow') {
+      const overlay = document.getElementById('modalOverlay');
+      const header = document.getElementById('modalHeader');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      header.className = `${headerBg} border-b-[3px] border-[#111111] px-5 py-3.5 flex items-center justify-between`;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // =========================================
+    // PENYIMPANAN LOCALSTORAGE & MIGRASI HALUS
+    // =========================================
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(wallets));
+        localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+        localStorage.setItem(STORAGE_KEY_INIT, 'true');
+      } catch (err) {
+        showToast('Gagal menyimpan data ke localStorage!', 'error');
+      }
+    }
+
+    function generateSampleTransactions() {
+      return [
+        {
+          id: 'tx_' + (Date.now() - 500000),
+          date: getTodayDateString(),
+          category: 'Pulsa',
+          walletId: 'w_pulsa',
+          walletName: 'Server Pulsa',
+          product: 'Pulsa Telkomsel 20k',
+          customer: '081299887766 (Pak Joko)',
+          modal: 19800,
+          jual: 22000,
+          profit: 2200,
+          status: 'lunas_tunai'
+        },
+        {
+          id: 'tx_' + (Date.now() - 400000),
+          date: getTodayDateString(),
+          category: 'Topup E-Wallet',
+          walletId: 'w_dana',
+          walletName: 'DANA',
+          product: 'Topup DANA 100k',
+          customer: '085712345678 (Siti)',
+          modal: 100000,
+          jual: 103000,
+          profit: 3000,
+          status: 'lunas_tunai'
+        },
+        {
+          id: 'tx_' + (Date.now() - 300000),
+          date: getTodayDateString(),
+          category: 'Token PLN',
+          walletId: 'w_pulsa',
+          walletName: 'Server Pulsa',
+          product: 'Token Listrik PLN 50k',
+          customer: 'ID 14235678901 (Bu Ani)',
+          modal: 50500,
+          jual: 53000,
+          profit: 2500,
+          status: 'kasbon'
+        },
+        {
+          id: 'tx_' + (Date.now() - 200000),
+          date: getOffsetDateString(1),
+          category: 'Paket Data',
+          walletId: 'w_pulsa',
+          walletName: 'Server Pulsa',
+          product: 'Kuota Indosat 10GB',
+          customer: '085611223344 (Rizky)',
+          modal: 36000,
+          jual: 40000,
+          profit: 4000,
+          status: 'lunas_transfer'
+        },
+        {
+          id: 'tx_' + (Date.now() - 100000),
+          date: getOffsetDateString(2),
+          category: 'Topup E-Wallet',
+          walletId: 'w_gopay',
+          walletName: 'GoPay',
+          product: 'Topup GoPay 50k',
+          customer: '081344556677 (Dedi)',
+          modal: 50000,
+          jual: 52500,
+          profit: 2500,
+          status: 'lunas_tunai'
+        }
+      ];
+    }
+
+    function normalizeTx(t) {
+      return {
+        ...t,
+        product: t.product || t.note || 'Transaksi',
+        customer: t.customer || '',
+        status: t.status === 'lunas_nontunai' ? 'lunas_transfer' : t.status
+      };
+    }
+
+    function loadData() {
+      try {
+        customLogoDataUrl = localStorage.getItem(STORAGE_KEY_LOGO) || null;
+        const isInit = localStorage.getItem(STORAGE_KEY_INIT);
+        const savedWallets = localStorage.getItem(STORAGE_KEY_WALLETS);
+        const savedTx = localStorage.getItem(STORAGE_KEY_TX);
+
+        if (savedWallets || savedTx) {
+          wallets = savedWallets ? JSON.parse(savedWallets) : JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+          transactions = (savedTx ? JSON.parse(savedTx) : []).map(normalizeTx);
+        } else {
+          // Migrasi halus dari versi sebelumnya jika ada
+          const legacyWallets = localStorage.getItem(LEGACY_WALLETS_KEY);
+          const legacyTx = localStorage.getItem(LEGACY_TX_KEY);
+
+          if (legacyWallets || legacyTx) {
+            wallets = legacyWallets ? JSON.parse(legacyWallets) : JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+            transactions = (legacyTx ? JSON.parse(legacyTx) : []).map(normalizeTx);
+            saveData();
+          } else if (!isInit) {
+            wallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+            transactions = generateSampleTransactions();
+            saveData();
+          } else {
+            wallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+            transactions = [];
+          }
+        }
+      } catch (err) {
+        wallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+        transactions = [];
+      }
+    }
+
+    // =========================================
+    // RENDER SEMUA KOMPONEN UI
+    // =========================================
+    function renderAll() {
+      renderLogo();
+      renderStats();
+      renderRecentTx();
+      renderWallets();
+      renderWalletSelects();
+      renderTransactions();
+      renderChart();
+    }
+
+    // 1. Dashboard Statistik
+    function setStatsPeriod(period) {
+      statsPeriod = period;
+      const btnToday = document.getElementById('filterTodayBtn');
+      const btnAll = document.getElementById('filterAllBtn');
+
+      if (period === 'today') {
+        btnToday.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-neo-yellow border-r-[3px] border-[#111111] transition-colors';
+        btnAll.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-white hover:bg-neutral-100 transition-colors';
+      } else {
+        btnToday.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-white hover:bg-neutral-100 border-r-[3px] border-[#111111] transition-colors';
+        btnAll.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-neo-yellow transition-colors';
+      }
+
+      document.querySelectorAll('.period-label').forEach((el) => {
+        el.textContent = period === 'today' ? 'Hari Ini' : 'Semua';
+      });
+
+      renderStats();
+    }
+
+    function renderStats() {
+      const today = getTodayDateString();
+
+      const totalDigital = wallets
+        .filter((w) => !w.isCash)
+        .reduce((sum, w) => sum + Number(w.balance || 0), 0);
+
+      const totalCash = wallets
+        .filter((w) => w.isCash)
+        .reduce((sum, w) => sum + Number(w.balance || 0), 0);
+
+      const filteredTx = statsPeriod === 'today'
+        ? transactions.filter((t) => t.date === today)
+        : transactions;
+
+      const totalSales = filteredTx.reduce((sum, t) => sum + Number(t.jual || 0), 0);
+      const totalProfit = filteredTx.reduce((sum, t) => sum + Number(t.profit || 0), 0);
+      const marginPct = totalSales > 0 ? ((totalProfit / totalSales) * 100).toFixed(1) : '0.0';
+
+      const kasbonList = transactions.filter((t) => t.status === 'kasbon');
+      const totalKasbon = kasbonList.reduce((sum, t) => sum + Number(t.jual || 0), 0);
+
+      document.getElementById('statTotalWallet').textContent = formatRupiah(totalDigital);
+      document.getElementById('statCashInfo').textContent = `Kas Tunai: ${formatRupiah(totalCash)}`;
+      document.getElementById('statTotalSales').textContent = formatRupiah(totalSales);
+      document.getElementById('statSalesCount').textContent = `${filteredTx.length} transaksi tercatat`;
+      document.getElementById('statTotalProfit').textContent = formatRupiah(totalProfit);
+      document.getElementById('statProfitMargin').textContent = `Margin rata-rata: ${marginPct}%`;
+      document.getElementById('statTotalKasbon').textContent = formatRupiah(totalKasbon);
+      document.getElementById('statKasbonCount').textContent = `${kasbonList.length} transaksi belum lunas`;
+
+      // Perbarui ringkasan cepat pada Desktop Sidebar
+      const sidebarTotal = document.getElementById('sidebarTotalBalance');
+      const sidebarSub = document.getElementById('sidebarSubBalance');
+      if (sidebarTotal) sidebarTotal.textContent = formatRupiah(totalDigital + totalCash);
+      if (sidebarSub) sidebarSub.textContent = `Digital: ${formatRupiah(totalDigital)} • Tunai: ${formatRupiah(totalCash)}`;
+    }
+
+    function renderRecentTx() {
+      const container = document.getElementById('recentTxList');
+      const sorted = [...transactions]
+        .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.id.localeCompare(a.id)))
+        .slice(0, 5);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-sm font-bold text-neutral-600">
+            Belum ada transaksi. Klik tombol ➕ Catat untuk memulai!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sorted
+        .map((t) => {
+          const badge = t.status === 'kasbon'
+            ? `<span class="neo-badge bg-neo-danger">KASBON</span>`
+            : `<span class="neo-badge bg-neo-mint">LUNAS</span>`;
+
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-[#FFFBEB]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono-num text-[11px] font-bold text-neutral-500">${formatShortDate(t.date)}</span>
+                  <span class="neo-badge bg-neo-purple">${escapeHTML(t.category)}</span>
+                  ${badge}
+                </div>
+                <div class="font-bold text-sm truncate mt-1">${escapeHTML(t.product)}</div>
+                ${t.customer ? `<div class="text-xs text-neutral-600 truncate">${escapeHTML(t.customer)}</div>` : ''}
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono-num font-extrabold text-sm">${formatRupiah(t.jual)}</div>
+                <div class="font-mono-num text-xs font-bold text-green-700">+${formatRupiah(t.profit)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 2. Render Kartu Dompet (Dengan Tombol Hapus 1 Dompet & Proteksi Kas Tunai)
+    function renderWallets() {
+      const grid = document.getElementById('walletGrid');
+      grid.innerHTML = '';
+
+      wallets.forEach((w) => {
+        const card = document.createElement('div');
+        card.className = 'neo-card-sm p-4 flex flex-col justify-between bg-white relative';
+
+        const topRight = w.isCash
+          ? `<span class="neo-badge bg-neo-yellow">🔒 WAJIB</span>`
+          : `<button
+               onclick="openDeleteWalletModal('${w.id}')"
+               class="neo-btn-sm bg-neo-danger px-2.5 py-1 text-xs"
+               title="Hapus Dompet ${escapeHTML(w.name)}"
+             >
+               🗑️ Hapus
+             </button>`;
+
+        const textColor = w.textColor || (w.color === '#FFC700' || w.color === '#22C55E' || w.color === '#FFFFFF' ? '#111111' : '#FFFFFF');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span
+                class="neo-badge"
+                style="background-color: ${w.color || '#FFC700'}; color: ${textColor};"
+              >
+                ${escapeHTML(w.badge || (w.isCash ? 'TUNAI' : 'DOMPET'))}
+              </span>
+              ${topRight}
+            </div>
+            <h3 class="font-bold text-lg leading-tight">${escapeHTML(w.name)}</h3>
+            <div class="font-mono-num text-xl sm:text-2xl font-extrabold mt-1.5 break-words ${w.balance < 0 ? 'text-red-600' : 'text-[#111111]'}">
+              ${formatRupiah(w.balance)}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 mt-4 pt-3 border-t-2 border-dashed border-[#111111]/30">
+            <button
+              onclick="openTopUpModal('${w.id}')"
+              class="neo-btn-sm bg-neo-mint flex-1 py-1.5 text-xs"
+            >
+              + Top Up
+            </button>
+            <button
+              onclick="openEditWalletModal('${w.id}')"
+              class="neo-btn-sm bg-neo-yellow px-3 py-1.5 text-xs"
+            >
+              ✏️ Edit
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderWalletSelects() {
+      // Dropdown Sumber Saldo di tab Catat
+      const txSelect = document.getElementById('txWallet');
+      const prevTxVal = txSelect.value;
+      txSelect.innerHTML = '';
+
+      wallets.forEach((w) => {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = `${w.name} (${formatRupiah(w.balance)})`;
+        txSelect.appendChild(opt);
+      });
+      if (prevTxVal && wallets.some((w) => w.id === prevTxVal)) {
+        txSelect.value = prevTxVal;
+      }
+
+      // Dropdown Filter Dompet di tab Riwayat
+      const filterSelect = document.getElementById('filterWallet');
+      const prevFilterVal = filterSelect.value;
+      filterSelect.innerHTML = `<option value="all">Semua Dompet</option>`;
+      wallets.forEach((w) => {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = w.name;
+        filterSelect.appendChild(opt);
+      });
+      if (prevFilterVal && (prevFilterVal === 'all' || wallets.some((w) => w.id === prevFilterVal))) {
+        filterSelect.value = prevFilterVal;
+      }
+    }
+
+    // 3. Render Riwayat Transaksi (Desktop Table + Mobile Card List)
+    function renderTransactions() {
+      const tbody = document.getElementById('txTableBody');
+      const mobileList = document.getElementById('txMobileList');
+      const search = document.getElementById('searchTx').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const walletFilter = document.getElementById('filterWallet').value;
+
+      const filtered = transactions.filter((t) => {
+        const matchSearch =
+          !search ||
+          (t.product || '').toLowerCase().includes(search) ||
+          (t.customer || '').toLowerCase().includes(search) ||
+          (t.category || '').toLowerCase().includes(search) ||
+          (t.walletName || '').toLowerCase().includes(search);
+
+        const matchStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'kasbon' && t.status === 'kasbon') ||
+          (statusFilter === 'lunas' && t.status !== 'kasbon');
+
+        const matchWallet = walletFilter === 'all' || t.walletId === walletFilter;
+
+        return matchSearch && matchStatus && matchWallet;
+      });
+
+      filtered.sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.id.localeCompare(a.id)));
+      document.getElementById('txCountBadge').textContent = `${filtered.length} Data`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-10">
+              <div class="font-bold text-base">Belum ada transaksi yang cocok 📭</div>
+              <p class="text-xs text-neutral-600 mt-1">Catat transaksi baru di tab ➕ Catat atau ubah filter pencarian.</p>
+            </td>
+          </tr>
+        `;
+        if (mobileList) {
+          mobileList.innerHTML = `
+            <div class="neo-card-sm p-6 text-center bg-white">
+              <div class="font-bold text-sm">Belum ada transaksi yang cocok 📭</div>
+              <p class="text-xs text-neutral-600 mt-1">Catat transaksi baru di tab ➕ Catat atau ubah filter pencarian.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // Render baris tabel Desktop (>= 768px)
+      tbody.innerHTML = filtered
+        .map((t) => {
+          const isKasbon = t.status === 'kasbon';
+          const statusBadge = isKasbon
+            ? `<span class="neo-badge bg-neo-danger">KASBON</span>`
+            : t.status === 'lunas_tunai'
+            ? `<span class="neo-badge bg-neo-mint">LUNAS TUNAI</span>`
+            : `<span class="neo-badge bg-neo-blue">TRANSFER</span>`;
+
+          const profitClass = t.profit >= 0 ? 'bg-neo-mint/80 text-[#111111]' : 'bg-neo-danger text-white';
+
+          return `
+            <tr>
+              <td class="font-mono-num text-xs font-bold whitespace-nowrap">${formatShortDate(t.date)}</td>
+              <td><span class="neo-badge bg-neo-purple whitespace-nowrap">${escapeHTML(t.category)}</span></td>
+              <td>
+                <div class="font-bold text-sm leading-snug">${escapeHTML(t.product)}</div>
+                ${t.customer ? `<div class="text-xs font-medium text-neutral-700">${escapeHTML(t.customer)}</div>` : ''}
+                <div class="text-[11px] font-medium text-neutral-500 mt-0.5">Sumber: <span class="font-bold text-[#111111]">${escapeHTML(t.walletName)}</span></div>
+              </td>
+              <td class="font-mono-num text-sm text-right whitespace-nowrap">${formatRupiah(t.modal)}</td>
+              <td class="font-mono-num text-sm font-bold text-right whitespace-nowrap">${formatRupiah(t.jual)}</td>
+              <td class="font-mono-num text-sm font-extrabold text-right whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded border-2 border-[#111111] ${profitClass}">
+                  ${t.profit >= 0 ? '+' : ''}${formatRupiah(t.profit)}
+                </span>
+              </td>
+              <td class="text-center whitespace-nowrap">${statusBadge}</td>
+              <td class="text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  ${
+                    isKasbon
+                      ? `<button onclick="openLunasiModal('${t.id}')" class="neo-btn-sm bg-neo-mint px-2.5 py-1 text-xs">✓ Lunasi</button>`
+                      : ''
+                  }
+                  <button onclick="openDeleteTxModal('${t.id}')" class="neo-btn-sm bg-neo-danger px-2.5 py-1 text-xs" title="Hapus 1 transaksi ini">
+                    🗑️ Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Render kartu ringkas Mobile (< 768px) agar tidak perlu scroll horizontal
+      if (mobileList) {
+        mobileList.innerHTML = filtered
+          .map((t) => {
+            const isKasbon = t.status === 'kasbon';
+            const statusBadge = isKasbon
+              ? `<span class="neo-badge bg-neo-danger text-[10px]">KASBON</span>`
+              : t.status === 'lunas_tunai'
+              ? `<span class="neo-badge bg-neo-mint text-[10px]">LUNAS TUNAI</span>`
+              : `<span class="neo-badge bg-neo-blue text-[10px]">TRANSFER</span>`;
+
+            const profitClass = t.profit >= 0 ? 'bg-neo-mint text-[#111111]' : 'bg-neo-danger text-white';
+
+            return `
+              <div class="neo-card-sm p-3.5 bg-white space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono-num text-[11px] font-bold bg-[#FFFDF5] border border-[#111111] px-1.5 py-0.5 rounded">
+                      ${formatShortDate(t.date)}
+                    </span>
+                    <span class="neo-badge bg-neo-purple text-[10px]">${escapeHTML(t.category)}</span>
+                  </div>
+                  ${statusBadge}
+                </div>
+
+                <div>
+                  <div class="font-bold text-sm leading-snug break-words">${escapeHTML(t.product)}</div>
+                  ${t.customer ? `<div class="text-xs font-medium text-neutral-700 mt-0.5 break-words">${escapeHTML(t.customer)}</div>` : ''}
+                  <div class="text-[11px] font-medium text-neutral-500 mt-0.5">
+                    Sumber: <span class="font-bold text-[#111111]">${escapeHTML(t.walletName)}</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 bg-[#FFFDF5] border-2 border-[#111111] rounded p-2 text-center">
+                  <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase text-neutral-500">Modal</span>
+                    <span class="font-mono-num text-xs font-bold block truncate">${formatRupiah(t.modal)}</span>
+                  </div>
+                  <div class="min-w-0 border-x border-[#111111]/20 px-1">
+                    <span class="block text-[10px] font-bold uppercase text-neutral-500">Jual</span>
+                    <span class="font-mono-num text-xs font-extrabold block truncate">${formatRupiah(t.jual)}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase text-neutral-500">Untung</span>
+                    <span class="font-mono-num text-xs font-extrabold inline-block px-1.5 rounded border border-[#111111] ${profitClass} max-w-full truncate">
+                      ${t.profit >= 0 ? '+' : ''}${formatRupiah(t.profit)}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-0.5">
+                  ${
+                    isKasbon
+                      ? `<button onclick="openLunasiModal('${t.id}')" class="neo-btn-sm bg-neo-mint flex-1 py-2 text-xs">✓ Lunasi Kasbon</button>`
+                      : ''
+                  }
+                  <button onclick="openDeleteTxModal('${t.id}')" class="neo-btn-sm bg-neo-danger ${isKasbon ? 'px-3.5' : 'w-full'} py-2 text-xs">
+                    🗑️ Hapus Transaksi
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    // 4. Render Grafik Rekap Neo-Brutalism
+    function setChartMode(mode) {
+      chartMode = mode;
+      const tab7 = document.getElementById('chartTab7Days');
+      const tabCat = document.getElementById('chartTabCategory');
+
+      if (mode === '7days') {
+        tab7.className = 'px-3 py-1 text-xs font-bold bg-neo-blue border-r-2 border-[#111111]';
+        tabCat.className = 'px-3 py-1 text-xs font-bold bg-white text-[#111111]';
+      } else {
+        tab7.className = 'px-3 py-1 text-xs font-bold bg-white text-[#111111] border-r-2 border-[#111111]';
+        tabCat.className = 'px-3 py-1 text-xs font-bold bg-neo-blue';
+      }
+      renderChart();
+    }
+
+    function renderChart() {
+      const container = document.getElementById('chartContainer');
+      let items = [];
+
+      if (chartMode === '7days') {
+        for (let i = 6; i >= 0; i--) {
+          const dateStr = getOffsetDateString(i);
+          const dayTx = transactions.filter((t) => t.date === dateStr);
+          items.push({
+            label: i === 0 ? 'Hari Ini' : formatShortDate(dateStr),
+            sales: dayTx.reduce((s, t) => s + Number(t.jual || 0), 0),
+            profit: dayTx.reduce((s, t) => s + Number(t.profit || 0), 0)
+          });
+        }
+      } else {
+        const categories = ['Topup E-Wallet', 'Pulsa', 'Paket Data', 'Token PLN', 'Transfer Bank', 'Lainnya'];
+        items = categories.map((cat) => {
+          const catTx = transactions.filter((t) => t.category === cat);
+          return {
+            label: cat,
+            sales: catTx.reduce((s, t) => s + Number(t.jual || 0), 0),
+            profit: catTx.reduce((s, t) => s + Number(t.profit || 0), 0)
+          };
+        });
+      }
+
+      const maxVal = Math.max(...items.map((x) => Math.max(x.sales, x.profit)), 10000);
+
+      if (items.every((x) => x.sales === 0 && x.profit === 0)) {
+        container.innerHTML = `
+          <div class="border-2 border-dashed border-[#111111] rounded p-6 text-center bg-[#FFFDF5]">
+            <p class="font-bold text-sm">Belum ada data untuk grafik</p>
+            <p class="text-xs text-neutral-600 mt-1">Mulai catat transaksi untuk melihat perbandingan Omzet &amp; Laba.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((item) => {
+          const salesPct = Math.round((item.sales / maxVal) * 100);
+          const profitPct = Math.max(0, Math.round((item.profit / maxVal) * 100));
+
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-1 gap-2">
+                <span>${escapeHTML(item.label)}</span>
+                <span class="font-mono-num text-[11px] text-right">
+                  ${formatRupiah(item.sales)} <span class="text-green-700">(+${formatRupiah(item.profit)})</span>
+                </span>
+              </div>
+              <div class="space-y-1">
+                <div class="w-full h-3.5 bg-neutral-100 border-2 border-[#111111] rounded-sm overflow-hidden">
+                  <div class="h-full bg-neo-yellow border-r-2 border-[#111111] transition-all duration-300" style="width: ${salesPct}%"></div>
+                </div>
+                <div class="w-full h-2.5 bg-neutral-100 border-2 border-[#111111] rounded-sm overflow-hidden">
+                  <div class="h-full bg-neo-mint border-r-2 border-[#111111] transition-all duration-300" style="width: ${profitPct}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================
+    // AKSI DOMPET (TOP UP, EDIT, TAMBAH, HAPUS 1 DOMPET)
+    // =========================================
+    function openTopUpModal(walletId) {
+      const w = wallets.find((x) => x.id === walletId);
+      if (!w) return;
+
+      openModal(
+        `Top Up ${w.name}`,
+        `
+          <p class="text-sm font-medium">Saldo saat ini: <span class="font-mono-num font-bold">${formatRupiah(w.balance)}</span></p>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Nominal Top Up (Rp)</label>
+            <input type="number" id="modalTopUpAmount" class="neo-input font-mono-num" placeholder="100000" min="1" step="1000" autofocus />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="document.getElementById('modalTopUpAmount').value=50000" class="neo-btn-sm bg-white px-2.5 py-1 text-xs font-mono-num">+50k</button>
+            <button type="button" onclick="document.getElementById('modalTopUpAmount').value=100000" class="neo-btn-sm bg-white px-2.5 py-1 text-xs font-mono-num">+100k</button>
+            <button type="button" onclick="document.getElementById('modalTopUpAmount').value=250000" class="neo-btn-sm bg-white px-2.5 py-1 text-xs font-mono-num">+250k</button>
+            <button type="button" onclick="document.getElementById('modalTopUpAmount').value=500000" class="neo-btn-sm bg-white px-2.5 py-1 text-xs font-mono-num">+500k</button>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="submitTopUp('${w.id}')" class="neo-btn-sm bg-neo-mint px-4 py-2 text-sm">Simpan Top Up</button>
+          </div>
+        `,
+        'bg-neo-mint'
+      );
+    }
+
+    function submitTopUp(walletId) {
+      const amount = Number(document.getElementById('modalTopUpAmount').value);
+      if (!amount || amount <= 0) {
+        showToast('Masukkan nominal top up yang valid!', 'error');
+        return;
+      }
+      const w = wallets.find((x) => x.id === walletId);
+      if (!w) return;
+
+      w.balance = Number(w.balance) + amount;
+      saveData();
+      renderAll();
+      closeModal();
+      showToast(`Saldo ${w.name} ditambah ${formatRupiah(amount)}`, 'success');
+    }
+
+    function openEditWalletModal(walletId) {
+      const w = wallets.find((x) => x.id === walletId);
+      if (!w) return;
+
+      openModal(
+        `Edit Dompet: ${w.name}`,
+        `
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Nama Dompet</label>
+            <input type="text" id="modalEditWalletName" class="neo-input" value="${escapeHTML(w.name)}" ${w.isCash ? 'readonly' : ''} />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Saldo Aktual Sekarang (Rp)</label>
+            <input type="number" id="modalEditWalletBalance" class="neo-input font-mono-num" value="${w.balance}" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="submitEditWallet('${w.id}')" class="neo-btn-sm bg-neo-yellow px-4 py-2 text-sm">Simpan Perubahan</button>
+          </div>
+        `,
+        'bg-neo-yellow'
+      );
+    }
+
+    function submitEditWallet(walletId) {
+      const name = document.getElementById('modalEditWalletName').value.trim();
+      const balance = Number(document.getElementById('modalEditWalletBalance').value);
+      if (!name || isNaN(balance)) {
+        showToast('Nama dan saldo harus valid!', 'error');
+        return;
+      }
+      const w = wallets.find((x) => x.id === walletId);
+      if (!w) return;
+
+      if (!w.isCash) w.name = name;
+      w.balance = balance;
+      saveData();
+      renderAll();
+      closeModal();
+      showToast(`Dompet ${w.name} diperbarui`, 'info');
+    }
+
+    function openAddWalletModal() {
+      openModal(
+        'Tambah Dompet Baru',
+        `
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Nama Dompet / Bank / Server</label>
+            <input type="text" id="newWalletName" class="neo-input" placeholder="Contoh: SeaBank / LinkAja / Digipos" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Saldo Awal (Rp)</label>
+            <input type="number" id="newWalletBalance" class="neo-input font-mono-num" value="0" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5">Warna Kartu</label>
+            <select id="newWalletColor" class="neo-input">
+              <option value="#1D7AFC">Biru Elektrik</option>
+              <option value="#FFC700">Kuning Emas</option>
+              <option value="#22C55E">Hijau Mint</option>
+              <option value="#7C3AED">Ungu OVO</option>
+              <option value="#FF4D4D">Merah Coral</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="submitAddWallet()" class="neo-btn-sm bg-neo-yellow px-4 py-2 text-sm">+ Tambah Dompet</button>
+          </div>
+        `,
+        'bg-neo-yellow'
+      );
+    }
+
+    function submitAddWallet() {
+      const name = document.getElementById('newWalletName').value.trim();
+      const balance = Number(document.getElementById('newWalletBalance').value) || 0;
+      const color = document.getElementById('newWalletColor').value;
+
+      if (!name) {
+        showToast('Nama dompet tidak boleh kosong!', 'error');
+        return;
+      }
+
+      wallets.push({
+        id: 'w_' + Date.now(),
+        name,
+        balance,
+        color,
+        isCash: false,
+        badge: 'CUSTOM'
+      });
+
+      saveData();
+      renderAll();
+      closeModal();
+      showToast(`Dompet "${name}" berhasil ditambahkan!`, 'success');
+    }
+
+    function openDeleteWalletModal(walletId) {
+      const w = wallets.find((x) => x.id === walletId);
+      if (!w || w.isCash) return;
+
+      openModal(
+        'Hapus 1 Dompet?',
+        `
+          <div class="bg-white border-2 border-[#111111] rounded p-3.5 space-y-1">
+            <div class="text-xs font-bold uppercase text-neutral-500">Dompet yang akan dihapus:</div>
+            <div class="font-bold text-lg">${escapeHTML(w.name)}</div>
+            <div class="text-sm font-medium">Sisa Saldo: <span class="font-mono-num font-extrabold">${formatRupiah(w.balance)}</span></div>
+          </div>
+          <p class="text-xs font-medium text-neutral-700">
+            Dompet ini akan dihapus dari daftar saldo. Riwayat transaksi lama yang pernah memakai dompet ini tetap tersimpan.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="deleteWallet('${w.id}')" class="neo-btn-sm bg-neo-danger px-4 py-2 text-sm">🗑️ Ya, Hapus</button>
+          </div>
+        `,
+        'bg-neo-danger'
+      );
+    }
+
+    function deleteWallet(walletId) {
+      const target = wallets.find((w) => w.id === walletId);
+      if (!target || target.isCash) return;
+
+      wallets = wallets.filter((w) => w.id !== walletId);
+      saveData();
+      renderAll();
+      closeModal();
+      showToast(`Dompet "${target.name}" dihapus`, 'warning');
+    }
+
+    // =========================================
+    // AKSI TRANSAKSI (SIMPAN, CEK SALDO, LUNASI, HAPUS 1)
+    // =========================================
+    function updateProfitPreview() {
+      const modal = Number(document.getElementById('txModal').value) || 0;
+      const jual = Number(document.getElementById('txJual').value) || 0;
+      const profit = jual - modal;
+
+      const box = document.getElementById('profitPreviewBox');
+      const valEl = document.getElementById('profitPreviewValue');
+      const hintEl = document.getElementById('profitPreviewHint');
+
+      valEl.textContent = (profit >= 0 ? '+' : '') + formatRupiah(profit);
+
+      if (profit > 0) {
+        box.className = 'border-[3px] border-[#111111] rounded-md p-3.5 bg-neo-mint flex flex-wrap items-center justify-between gap-2';
+        hintEl.textContent = 'Mantap! Transaksi ini menghasilkan keuntungan.';
+      } else if (profit < 0) {
+        box.className = 'border-[3px] border-[#111111] rounded-md p-3.5 bg-neo-danger flex flex-wrap items-center justify-between gap-2';
+        hintEl.textContent = 'Perhatian: Harga jual lebih rendah dari modal (Rugi)!';
+      } else {
+        box.className = 'border-[3px] border-[#111111] rounded-md p-3.5 bg-neo-yellow flex flex-wrap items-center justify-between gap-2';
+        hintEl.textContent = 'Harga Jual dikurangi Harga Modal';
+      }
+    }
+
+    function handleTxSubmit(e) {
+      e.preventDefault();
+
+      const date = document.getElementById('txDate').value || getTodayDateString();
+      const category = document.getElementById('txCategory').value;
+      const product = document.getElementById('txProduct').value.trim();
+      const customer = document.getElementById('txCustomer').value.trim();
+      const walletId = document.getElementById('txWallet').value;
+      const status = document.getElementById('txStatus').value;
+      const modal = Number(document.getElementById('txModal').value);
+      const jual = Number(document.getElementById('txJual').value);
+
+      if (!product || isNaN(modal) || isNaN(jual)) {
+        showToast('Lengkapi semua kolom transaksi dengan benar!', 'error');
+        return;
+      }
+
+      if (status === 'kasbon' && !customer) {
+        showToast('Isi Nama Pelanggan/No. HP untuk transaksi Kasbon!', 'warning');
+        document.getElementById('txCustomer').focus();
+        return;
+      }
+
+      const sourceWallet = wallets.find((w) => w.id === walletId);
+      if (!sourceWallet) {
+        showToast('Dompet sumber tidak ditemukan!', 'error');
+        return;
+      }
+
+      const payload = { date, category, product, customer, walletId, status, modal, jual };
+
+      // Peringatkan jika saldo dompet sumber tidak mencukupi
+      if (Number(sourceWallet.balance) < modal) {
+        pendingTxPayload = payload;
+        openModal(
+          'Saldo Dompet Tidak Cukup!',
+          `
+            <div class="bg-white border-2 border-[#111111] rounded p-3.5 text-sm space-y-1">
+              <div>Dompet: <strong>${escapeHTML(sourceWallet.name)}</strong></div>
+              <div>Saldo Saat Ini: <span class="font-mono-num font-bold">${formatRupiah(sourceWallet.balance)}</span></div>
+              <div>Harga Modal: <span class="font-mono-num font-bold text-red-600">${formatRupiah(modal)}</span></div>
+            </div>
+            <p class="text-xs font-medium text-neutral-700">
+              Jika dilanjutkan, saldo <strong>${escapeHTML(sourceWallet.name)}</strong> akan menjadi minus (<span class="font-mono-num font-bold">${formatRupiah(Number(sourceWallet.balance) - modal)}</span>). Tetap lanjutkan?
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="pendingTxPayload=null; closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+              <button onclick="confirmSavePendingTx()" class="neo-btn-sm bg-neo-yellow px-4 py-2 text-sm">Tetap Simpan</button>
+            </div>
+          `,
+          'bg-neo-yellow'
+        );
+        return;
+      }
+
+      finalizeTransaction(payload);
+    }
+
+    function confirmSavePendingTx() {
+      if (!pendingTxPayload) return;
+      const payload = pendingTxPayload;
+      pendingTxPayload = null;
+      closeModal();
+      finalizeTransaction(payload);
+    }
+
+    function finalizeTransaction(p) {
+      const sourceWallet = wallets.find((w) => w.id === p.walletId);
+      if (!sourceWallet) return;
+
+      // Potong saldo sumber sebesar Harga Modal
+      sourceWallet.balance = Number(sourceWallet.balance) - p.modal;
+
+      // Jika Lunas Tunai, otomatis tambah Kas Tunai sebesar Harga Jual
+      if (p.status === 'lunas_tunai') {
+        const cashWallet = wallets.find((w) => w.isCash);
+        if (cashWallet) {
+          cashWallet.balance = Number(cashWallet.balance) + p.jual;
+        }
+      }
+
+      transactions.unshift({
+        id: 'tx_' + Date.now(),
+        date: p.date,
+        category: p.category,
+        walletId: sourceWallet.id,
+        walletName: sourceWallet.name,
+        product: p.product,
+        customer: p.customer,
+        modal: p.modal,
+        jual: p.jual,
+        profit: p.jual - p.modal,
+        status: p.status
+      });
+
+      saveData();
+      renderAll();
+
+      // Reset form sebagian
+      document.getElementById('txProduct').value = '';
+      document.getElementById('txCustomer').value = '';
+      document.getElementById('txModal').value = '';
+      document.getElementById('txJual').value = '';
+      updateProfitPreview();
+
+      showToast(`Transaksi "${p.product}" tersimpan!`, 'success');
+    }
+
+    function openLunasiModal(txId) {
+      const tx = transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      openModal(
+        'Lunasi Kasbon',
+        `
+          <div class="bg-white border-2 border-[#111111] rounded p-3 text-sm">
+            <div class="font-bold">${escapeHTML(tx.product)}</div>
+            ${tx.customer ? `<div class="text-xs text-neutral-600">${escapeHTML(tx.customer)}</div>` : ''}
+            <div class="font-mono-num text-lg font-extrabold mt-1">${formatRupiah(tx.jual)}</div>
+          </div>
+          <p class="text-sm font-medium">Pilih metode pelunasan dari pelanggan:</p>
+          <div class="flex flex-col gap-2">
+            <button onclick="lunasiKasbon('${tx.id}', true)" class="neo-btn bg-neo-mint py-2.5 text-sm">
+              💵 Lunas Tunai (+ Tambah ke Kas Tunai)
+            </button>
+            <button onclick="lunasiKasbon('${tx.id}', false)" class="neo-btn bg-neo-blue py-2.5 text-sm">
+              🏦 Lunas Transfer / Non-Tunai
+            </button>
+          </div>
+        `,
+        'bg-neo-mint'
+      );
+    }
+
+    function lunasiKasbon(txId, addToCash) {
+      const tx = transactions.find((t) => t.id === txId);
+      if (!tx || tx.status !== 'kasbon') return;
+
+      if (addToCash) {
+        tx.status = 'lunas_tunai';
+        const cashWallet = wallets.find((w) => w.isCash);
+        if (cashWallet) cashWallet.balance = Number(cashWallet.balance) + Number(tx.jual);
+      } else {
+        tx.status = 'lunas_transfer';
+      }
+
+      saveData();
+      renderAll();
+      closeModal();
+      showToast('Kasbon berhasil dilunasi!', 'success');
+    }
+
+    function openDeleteTxModal(txId) {
+      const tx = transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      openModal(
+        'Hapus 1 Transaksi?',
+        `
+          <div class="bg-white border-2 border-[#111111] rounded p-3.5 space-y-1 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="neo-badge bg-neo-purple">${escapeHTML(tx.category)}</span>
+              <span class="font-mono-num text-xs font-bold">${formatShortDate(tx.date)}</span>
+            </div>
+            <div class="font-bold pt-1">${escapeHTML(tx.product)}</div>
+            ${tx.customer ? `<div class="text-xs text-neutral-600">${escapeHTML(tx.customer)}</div>` : ''}
+            <div class="font-mono-num text-xs text-neutral-700">
+              Modal: <strong>${formatRupiah(tx.modal)}</strong> | Jual: <strong>${formatRupiah(tx.jual)}</strong>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 bg-white border-2 border-[#111111] p-3 rounded cursor-pointer">
+            <input type="checkbox" id="chkRefundSaldo" class="mt-0.5 w-4 h-4 accent-[#111111]" checked />
+            <span class="text-xs font-bold leading-relaxed">
+              Kembalikan saldo dompet &amp; sesuaikan Kas Tunai
+              <span class="block font-medium text-neutral-600 mt-0.5">
+                (+${formatRupiah(tx.modal)} ke ${escapeHTML(tx.walletName)}${
+                  tx.status === 'lunas_tunai' ? `, -${formatRupiah(tx.jual)} dari Kas Tunai` : ''
+                })
+              </span>
+            </span>
+          </label>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="deleteTransaction('${tx.id}')" class="neo-btn-sm bg-neo-danger px-4 py-2 text-sm">🗑️ Ya, Hapus</button>
+          </div>
+        `,
+        'bg-neo-danger'
+      );
+    }
+
+    function deleteTransaction(txId) {
+      const idx = transactions.findIndex((t) => t.id === txId);
+      if (idx === -1) return;
+
+      const tx = transactions[idx];
+      const refund = document.getElementById('chkRefundSaldo')?.checked;
+
+      if (refund) {
+        const sourceWallet = wallets.find((w) => w.id === tx.walletId);
+        if (sourceWallet) sourceWallet.balance = Number(sourceWallet.balance) + Number(tx.modal);
+
+        if (tx.status === 'lunas_tunai') {
+          const cashWallet = wallets.find((w) => w.isCash);
+          if (cashWallet) cashWallet.balance = Number(cashWallet.balance) - Number(tx.jual);
+        }
+      }
+
+      transactions.splice(idx, 1);
+      saveData();
+      renderAll();
+      closeModal();
+      showToast('1 transaksi dihapus' + (refund ? ' & saldo disesuaikan' : ''), 'warning');
+    }
+
+    // =========================================
+    // EXPORT CSV, BACKUP JSON, IMPORT & RESET GANDA
+    // =========================================
+    function exportCSV() {
+      if (transactions.length === 0) {
+        showToast('Belum ada transaksi untuk di-export!', 'warning');
+        return;
+      }
+
+      const headers = ['Tanggal', 'Kategori', 'Produk', 'Pelanggan', 'Sumber Saldo', 'Modal', 'Jual', 'Untung', 'Status'];
+      const rows = transactions.map((t) => [
+        t.date,
+        `"${(t.category || '').replace(/"/g, '""')}"`,
+        `"${(t.product || '').replace(/"/g, '""')}"`,
+        `"${(t.customer || '').replace(/"/g, '""')}"`,
+        `"${(t.walletName || '').replace(/"/g, '""')}"`,
+        t.modal,
+        t.jual,
+        t.profit,
+        t.status
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `conterku-transaksi.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('File conterku-transaksi.csv berhasil diunduh!', 'success');
+    }
+
+    function backupJSON() {
+      const payload = {
+        app: 'ConterKu',
+        exportedAt: new Date().toISOString(),
+        wallets,
+        transactions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `conterku-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('Backup conterku-backup.json berhasil diunduh!', 'info');
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.wallets) || !Array.isArray(data.transactions)) {
+            throw new Error('Format tidak sesuai');
+          }
+          wallets = data.wallets;
+          transactions = data.transactions.map(normalizeTx);
+          saveData();
+          renderAll();
+          showToast('Data JSON berhasil di-import!', 'success');
+        } catch (err) {
+          showToast('Gagal import JSON: format file tidak valid!', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // Konfirmasi Ganda untuk Reset Semua Data
+    function openResetModalStep1() {
+      openModal(
+        'Reset Semua Data? (1/2)',
+        `
+          <p class="text-sm font-medium">Semua riwayat transaksi akan dihapus permanen dan saldo seluruh dompet dikembalikan ke <strong>Rp 0</strong>.</p>
+          <p class="text-xs font-bold text-red-600">Pastikan Anda sudah melakukan Backup JSON terlebih dahulu!</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="openResetModalStep2()" class="neo-btn-sm bg-neo-yellow px-4 py-2 text-sm">Lanjut Konfirmasi →</button>
+          </div>
+        `,
+        'bg-neo-yellow'
+      );
+    }
+
+    function openResetModalStep2() {
+      openModal(
+        'Konfirmasi Akhir Reset (2/2)',
+        `
+          <p class="text-sm font-bold">Ketik kata <span class="font-mono-num bg-neo-yellow px-1.5 py-0.5 border border-[#111111] rounded">RESET</span> di bawah ini untuk menghapus seluruh data ConterKu:</p>
+          <input type="text" id="confirmResetInput" class="neo-input font-mono-num uppercase" placeholder="Ketik RESET" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="neo-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+            <button onclick="executeResetAllData()" class="neo-btn-sm bg-neo-danger px-4 py-2 text-sm">🗑️ Hapus Semua Data</button>
+          </div>
+        `,
+        'bg-neo-danger'
+      );
+    }
+
+    function executeResetAllData() {
+      const val = (document.getElementById('confirmResetInput')?.value || '').trim().toUpperCase();
+      if (val !== 'RESET') {
+        showToast('Ketik kata RESET dengan benar untuk melanjutkan!', 'error');
+        return;
+      }
+      wallets = DEFAULT_WALLETS.map((w) => ({ ...w, balance: 0 }));
+      transactions = [];
+      saveData();
+      renderAll();
+      closeModal();
+      showToast('Seluruh data ConterKu telah di-reset!', 'warning');
+    }
+
+    function loadSampleDataAction() {
+      wallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+      transactions = generateSampleTransactions();
+      saveData();
+      renderAll();
+      showToast('Data contoh ConterKu berhasil dimuat!', 'info');
+    }
+
+    // =========================================
+    // INISIALISASI
+    // =========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const formattedDate = formatHeaderDate();
+      document.getElementById('headerDate').textContent = formattedDate;
+      const desktopDateEl = document.getElementById('desktopDate');
+      if (desktopDateEl) desktopDateEl.textContent = formattedDate;
+      document.getElementById('txDate').value = getTodayDateString();
+
+      loadData();
+      renderAll();
+
+      // Form transaksi
+      document.getElementById('txForm').addEventListener('submit', handleTxSubmit);
+      document.getElementById('txModal').addEventListener('input', updateProfitPreview);
+      document.getElementById('txJual').addEventListener('input', updateProfitPreview);
+
+      // Filter Riwayat
+      document.getElementById('searchTx').addEventListener('input', renderTransactions);
+      document.getElementById('filterStatus').addEventListener('change', renderTransactions);
+      document.getElementById('filterWallet').addEventListener('change', renderTransactions);
+
+      // Tombol aksi & Pengaturan
+      document.getElementById('btnAddWallet').addEventListener('click', openAddWalletModal);
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+      document.getElementById('btnBackupJSON').addEventListener('click', backupJSON);
+      document.getElementById('inputImportJSON').addEventListener('change', handleImportJSON);
+      document.getElementById('btnResetData').addEventListener('click', openResetModalStep1);
+      document.getElementById('btnSampleData').addEventListener('click', loadSampleDataAction);
+
+      // Upload & Reset Logo Kustom
+      document.getElementById('inputLogoUpload').addEventListener('change', (e) => {
+        handleLogoUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btnResetLogo').addEventListener('click', resetLogoToDefault);
+    });
+  </script>
+</body>
+</html>
