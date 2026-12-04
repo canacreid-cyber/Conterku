@@ -1,0 +1,22 @@
+# Dependensi
+node_modules/
+
+# Build output Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.jks
+*.keystore
+!android/app/debug.keystore
+
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+npm-debug.log*
+
+# File sementara
+tmp/

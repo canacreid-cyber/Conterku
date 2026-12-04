@@ -5,16 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ConterKu — Pencatat Keuangan &amp; Hasil Jual Topup E-Walet Pulsa</title>
 
-  <!-- Google Fonts: Space Grotesk (UI/Heading) & JetBrains Mono (Angka/Rupiah) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700;800&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Favicon / ikon aplikasi -->
+  <link rel="icon" type="image/png" href="assets/logo.png" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS + font lokal (di-compile dari src/input.css, 100% offline) -->
+  <link rel="stylesheet" href="assets/tailwind.css" />
 
   <style>
     /* =========================================
@@ -238,6 +233,16 @@
     .bg-neo-white { background-color: var(--card-white); color: #111111; }
 
     /* Bottom Navigation Bar (Mobile < 1024px) */
+    /* Safe area atas (status bar) saat mode edge-to-edge Android */
+    .app-header {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Toast tidak tertutup status bar */
+    #toastContainer {
+      top: calc(4rem + env(safe-area-inset-top, 0px));
+    }
+
     .bottom-navbar {
       position: fixed;
       bottom: 0;
@@ -473,7 +478,7 @@
       <!-- =========================================
            MOBILE & TABLET HEADER (TAMPIL DI LAYAR < 1024px)
            ========================================= -->
-      <header class="lg:hidden sticky top-0 z-30 bg-[#FFFDF5]/95 backdrop-blur-sm border-b-[3px] border-[#111111]">
+      <header class="app-header lg:hidden sticky top-0 z-30 bg-[#FFFDF5]/95 backdrop-blur-sm border-b-[3px] border-[#111111]">
         <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
           <!-- Logo & Judul Brand (Klik logo untuk ganti logo kustom) -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -946,6 +951,13 @@
             </div>
           </div>
         </section>
+
+        <!-- Footer pembuat aplikasi -->
+        <footer class="mt-6 pb-1 text-center">
+          <p class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-neutral-600 border-t-2 border-dashed border-neutral-300 pt-3 px-4">
+            ConterKu <span class="text-neutral-400">·</span> by <span class="text-[#111111]">isac</span>
+          </p>
+        </footer>
       </main>
     </div>
   </div>
@@ -1031,20 +1043,9 @@
     let currentTab = 'beranda';
     let pendingTxPayload = null;
 
-    // SVG Logo Default terinspirasi dari ConterKu (Grafik naik biru + panah + koin Rp kuning)
+    // Logo default ConterKu (aset lokal, ikut ter-bundle offline)
     const DEFAULT_LOGO_SVG = `
-      <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo ConterKu">
-        <rect width="64" height="64" rx="10" fill="#1D7AFC"/>
-        <!-- Grafik batang naik -->
-        <rect x="9" y="37" width="9" height="16" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
-        <rect x="22" y="29" width="9" height="24" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
-        <rect x="35" y="19" width="9" height="34" rx="2" fill="#FFC700" stroke="#111111" stroke-width="2.5"/>
-        <!-- Panah naik -->
-        <path d="M10 31 L26 21 L42 10 M34 10 L42 10 L42 18" fill="none" stroke="#FFC700" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Aksen Koin Rp Kuning -->
-        <circle cx="48" cy="46" r="12" fill="#FFC700" stroke="#111111" stroke-width="2.5"/>
-        <text x="48" y="50" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="11" fill="#111111">Rp</text>
-      </svg>
+      <img src="assets/logo.png" alt="Logo ConterKu" class="w-full h-full object-cover rounded" />
     `;
 
     // Dompet default sesuai brand ConterKu
@@ -1648,7 +1649,7 @@
             ? `<span class="neo-badge bg-neo-mint">LUNAS TUNAI</span>`
             : `<span class="neo-badge bg-neo-blue">TRANSFER</span>`;
 
-          const profitClass = t.profit >= 0 ? 'bg-neo-mint/80 text-[#111111]' : 'bg-neo-danger text-white';
+          const profitClass = t.profit >= 0 ? 'bg-neo-mint text-[#111111]' : 'bg-neo-danger text-white';
 
           return `
             <tr>
@@ -2256,6 +2257,44 @@
     // =========================================
     // EXPORT CSV, BACKUP JSON, IMPORT & RESET GANDA
     // =========================================
+    // Simpan file di perangkat native (APK) lewat Filesystem + Share sheet.
+    // Di browser biasa tetap memakai download <a>.
+    async function saveFileToDevice(filename, content, mimeType, successMessage) {
+      const cap = window.Capacitor;
+      if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+        try {
+          const { Filesystem, Share } = cap.Plugins;
+          const base64 = btoa(unescape(encodeURIComponent(content)));
+          const written = await Filesystem.writeFile({
+            path: filename,
+            data: base64,
+            directory: 'CACHE',
+            encoding: 'base64'
+          });
+          await Share.share({
+            title: filename,
+            text: 'File dari ConterKu',
+            url: written.uri,
+            dialogTitle: 'Simpan atau bagikan ' + filename
+          });
+          showToast(successMessage, 'success');
+        } catch (err) {
+          console.error('Gagal menyimpan file:', err);
+          showToast('Gagal menyimpan file: ' + (err.message || err), 'error');
+        }
+        return;
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(successMessage, 'success');
+    }
+
     function exportCSV() {
       if (transactions.length === 0) {
         showToast('Belum ada transaksi untuk di-export!', 'warning');
@@ -2276,15 +2315,12 @@
       ]);
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `conterku-transaksi.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      showToast('File conterku-transaksi.csv berhasil diunduh!', 'success');
+      saveFileToDevice(
+        'conterku-transaksi.csv',
+        csvContent,
+        'text/csv;charset=utf-8;',
+        'File conterku-transaksi.csv berhasil disimpan!'
+      );
     }
 
     function backupJSON() {
@@ -2294,15 +2330,12 @@
         wallets,
         transactions
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `conterku-backup.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      showToast('Backup conterku-backup.json berhasil diunduh!', 'info');
+      saveFileToDevice(
+        'conterku-backup.json',
+        JSON.stringify(payload, null, 2),
+        'application/json',
+        'Backup conterku-backup.json berhasil disimpan!'
+      );
     }
 
     function handleImportJSON(e) {
